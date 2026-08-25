@@ -1,0 +1,151 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ "Editar producto" if product else "Nuevo producto" }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin_products') }}" class="text-xs text-muted hover:text-primary-dark">← Volver a productos</a>
+<h1 class="font-display font-700 text-2xl text-ink mt-2 mb-6">{{ "Editar producto" if product else "Nuevo producto" }}</h1>
+
+<form method="POST" enctype="multipart/form-data" class="bg-white rounded-2xl border border-primary-light/70 p-6 space-y-5 max-w-2xl">
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <label class="text-xs font-medium text-muted block mb-1">Nombre *</label>
+      <input required name="name" value="{{ product.name if product else '' }}" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary">
+    </div>
+    <div>
+      <label class="text-xs font-medium text-muted block mb-1">Categoría *</label>
+      <input required name="category" value="{{ product.category if product else '' }}" placeholder="Ej: Aromatizantes" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary">
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <label class="text-xs font-medium text-muted block mb-1">Emoji (respaldo si no hay foto)</label>
+      <input name="emoji" value="{{ product.emoji if product else '🧴' }}" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary">
+    </div>
+    <div class="flex items-center gap-2 pt-6">
+      <input type="checkbox" id="active" name="active" {{ "checked" if not product or product.active }} class="accent-primary w-4 h-4">
+      <label for="active" class="text-sm">Visible en la tienda</label>
+    </div>
+  </div>
+
+  <div>
+    <label class="text-xs font-medium text-muted block mb-1">Imagen del producto</label>
+    {% if product and product.image %}
+      <img src="{{ product.image }}" class="w-20 h-20 rounded-xl object-cover mb-2 border border-primary-light">
+    {% endif %}
+    <input type="file" name="image_file" accept="image/*" class="w-full text-sm mb-2">
+    <input type="text" name="image_url" placeholder="...o pegá una URL de imagen" value="{{ '' if (product and product.image and product.image.startswith('/static')) else (product.image if product else '') }}" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary">
+    <p class="text-[11px] text-muted mt-1">Si subís un archivo, tiene prioridad sobre la URL.</p>
+  </div>
+
+  <div class="border-t border-primary-light pt-5">
+    <div class="flex items-center gap-2 mb-3">
+      <input type="checkbox" id="is_bulk" name="is_bulk" {{ "checked" if product and product.is_bulk }} class="accent-primary w-4 h-4">
+      <label for="is_bulk" class="text-sm font-semibold text-ink">Se vende a granel (cantidad libre, no en tamaños fijos)</label>
+    </div>
+    <p class="text-[11px] text-muted mb-3">El cliente va a poder elegir la cantidad exacta que quiera (ej. 2.5 litros) en vez de un tamaño fijo, y el precio se calcula solo.</p>
+
+    <div id="bulkFields" class="hidden grid grid-cols-2 gap-4 bg-primary-light/30 rounded-xl p-4">
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Unidad</label>
+        <input name="bulk_unit" value="{{ product.bulk_unit if product and product.bulk_unit else 'litro' }}" placeholder="litro, kg, etc." class="w-full border border-primary-light rounded-lg px-3 py-2 text-sm outline-none focus:border-primary">
+      </div>
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Precio por unidad *</label>
+        <input type="number" name="bulk_price" min="0" value="{{ product.variants[0].price if product and product.is_bulk and product.variants else '' }}" class="w-full border border-primary-light rounded-lg px-3 py-2 text-sm outline-none focus:border-primary">
+      </div>
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Cantidad mínima</label>
+        <input type="number" step="0.1" name="bulk_min" min="0.1" value="{{ product.bulk_min if product and product.bulk_min else '0.5' }}" class="w-full border border-primary-light rounded-lg px-3 py-2 text-sm outline-none focus:border-primary">
+      </div>
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Incremento del selector</label>
+        <input type="number" step="0.1" name="bulk_step" min="0.1" value="{{ product.bulk_step if product and product.bulk_step else '0.5' }}" class="w-full border border-primary-light rounded-lg px-3 py-2 text-sm outline-none focus:border-primary">
+      </div>
+      <div class="col-span-2 flex items-center gap-2">
+        <input type="checkbox" id="bulk_stock" name="bulk_stock" {{ "checked" if not product or not product.is_bulk or (product.variants and product.variants[0].stock) }} class="accent-primary w-4 h-4">
+        <label for="bulk_stock" class="text-sm">Hay stock disponible</label>
+      </div>
+    </div>
+  </div>
+
+  <div id="variantSection">
+    <div class="flex items-center justify-between mb-2">
+      <label class="text-xs font-medium text-muted">Variantes (aroma, tamaño, etc.) *</label>
+      <button type="button" id="addVariant" class="text-xs text-primary-dark hover:underline">+ Agregar variante</button>
+    </div>
+    <div id="variantRows" class="space-y-2"></div>
+    <p class="text-[11px] text-muted mt-1">Ej: "Contenido: 400ml" con precio 3900. El cliente elige la variante en la tienda.</p>
+  </div>
+
+  <div class="flex gap-3 pt-2">
+    <button type="submit" class="bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl px-5 py-2.5 transition">Guardar producto</button>
+    <a href="{{ url_for('admin_products') }}" class="text-sm text-muted px-5 py-2.5">Cancelar</a>
+  </div>
+</form>
+
+<template id="variantRowTemplate">
+  <div class="variant-row flex gap-2 items-start">
+    <input type="hidden" name="variant_id" class="v-id">
+    <input type="text" name="variant_label" placeholder="Ej: Contenido: 400ml" class="flex-1 border border-primary-light rounded-lg px-3 py-2 text-sm outline-none focus:border-primary">
+    <input type="number" name="variant_price" placeholder="Precio" min="0" class="w-28 border border-primary-light rounded-lg px-3 py-2 text-sm outline-none focus:border-primary">
+    <label class="flex items-center gap-1 text-xs text-muted shrink-0 pt-2.5">
+      <input type="checkbox" name="variant_stock_flag_cb" checked class="accent-primary"> Stock
+    </label>
+    <input type="hidden" name="variant_stock_flag" value="1" class="v-stock-flag">
+    <button type="button" class="remove-variant text-accent-dark text-sm px-1 pt-2">✕</button>
+  </div>
+</template>
+
+<script>
+  const rowsEl = document.getElementById("variantRows");
+  const tpl = document.getElementById("variantRowTemplate");
+
+  const existingVariants = [
+    {% if product %}
+      {% for v in product.variants %}
+        { id: "{{ v.variant_id }}", label: {{ v.label|tojson }}, price: {{ v.price }}, stock: {{ 'true' if v.stock else 'false' }} },
+      {% endfor %}
+    {% endif %}
+  ];
+
+  function addRow(data) {
+    const clone = tpl.content.cloneNode(true);
+    const row = clone.querySelector(".variant-row");
+    if (data) {
+      row.querySelector(".v-id").value = data.id;
+      row.querySelector('input[name="variant_label"]').value = data.label;
+      row.querySelector('input[name="variant_price"]').value = data.price;
+      const cb = row.querySelector('input[name="variant_stock_flag_cb"]');
+      const hidden = row.querySelector(".v-stock-flag");
+      cb.checked = data.stock;
+      hidden.value = data.stock ? "1" : "0";
+    }
+    const cb = row.querySelector('input[name="variant_stock_flag_cb"]');
+    const hidden = row.querySelector(".v-stock-flag");
+    cb.addEventListener("change", () => { hidden.value = cb.checked ? "1" : "0"; });
+    row.querySelector(".remove-variant").addEventListener("click", () => row.remove());
+    rowsEl.appendChild(row);
+  }
+
+  document.getElementById("addVariant").addEventListener("click", () => addRow(null));
+
+  if (existingVariants.length) {
+    existingVariants.forEach(addRow);
+  } else {
+    addRow(null);
+  }
+
+  // Alternar entre "Variantes" y "A granel"
+  const isBulkCb = document.getElementById("is_bulk");
+  const bulkFields = document.getElementById("bulkFields");
+  const variantSection = document.getElementById("variantSection");
+
+  function syncBulkView() {
+    const bulk = isBulkCb.checked;
+    bulkFields.classList.toggle("hidden", !bulk);
+    variantSection.classList.toggle("hidden", bulk);
+  }
+  isBulkCb.addEventListener("change", syncBulkView);
+  syncBulkView();
+</script>
+{% endblock %}

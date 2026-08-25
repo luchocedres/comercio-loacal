@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nítido | Limpieza & Cuidado Personal · Gualeguaychú</title>
+<meta name="description" content="Catálogo online de productos de limpieza y cuidado personal en Gualeguaychú. Elegí aroma, tamaño y variante, armá tu pedido y coordiná la entrega por WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nítido | Limpieza & Cuidado Personal · Gualeguaychú">
+<meta property="og:description" content="Pedí tus productos de limpieza y cuidado personal online. Entregas dentro de Gualeguaychú.">
+<meta property="og:locale" content="es_AR">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#122B28', muted: '#5C7A76', bg: '#F3F8F6', surface: '#FFFFFF',
+          primary: { DEFAULT: '#0E6E6E', dark: '#0A4F4F', light: '#E4F2F1' },
+          accent: { DEFAULT: '#FF7A59', dark: '#E85F3D' },
+        },
+        fontFamily: {
+          display: ['"Space Grotesk"', 'sans-serif'], body: ['Inter', 'sans-serif'], mono: ['"JetBrains Mono"', 'monospace'],
+        },
+      }
+    }
+  }
+</script>
+</head>
+<body class="antialiased">
+
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur border-b border-primary-light shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3 sm:gap-5">
+    <button id="btnSidebar" aria-label="Abrir categorías" class="p-2 rounded-lg hover:bg-primary-light transition shrink-0">
+      <svg class="w-6 h-6 text-primary-dark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div id="logoWrap" class="w-9 h-9 rounded-full bg-primary flex items-center justify-center overflow-hidden">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c2 3 4 5.5 4 9a4 4 0 11-8 0c0-3.5 2-6 4-9z"/></svg>
+      </div>
+      <span id="storeName" class="font-display font-700 text-xl text-primary-dark tracking-tight hidden sm:block">Nítido</span>
+    </div>
+
+    <div class="flex-1 relative">
+      <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+      <label for="searchInput" class="sr-only">Buscar producto</label>
+      <input id="searchInput" type="text" placeholder="Buscar producto o categoría… ej: Glade, shampoo, papel"
+        class="w-full bg-primary-light/60 focus:bg-white border border-transparent focus:border-primary text-sm rounded-full py-2.5 pl-10 pr-4 outline-none transition placeholder:text-muted/80">
+    </div>
+
+    <button id="btnCart" aria-label="Ver carrito" class="relative p-2 rounded-lg hover:bg-primary-light transition shrink-0">
+      <svg class="w-6 h-6 text-primary-dark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 005.6 19H18M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/></svg>
+      <span id="cartBadge" class="hidden absolute -top-1 -right-1 bg-accent text-white text-[11px] font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+    </button>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex items-center gap-3 flex-wrap">
+    <div id="categoryChips" class="flex gap-2 overflow-x-auto scrollbar-thin flex-1"></div>
+    <select id="sortSelect" aria-label="Ordenar productos" class="text-xs border border-primary-light rounded-full px-3 py-1.5 outline-none focus:border-primary shrink-0">
+      <option value="default">Relevancia</option>
+      <option value="price-asc">Precio: menor a mayor</option>
+      <option value="price-desc">Precio: mayor a menor</option>
+    </select>
+  </div>
+</header>
+
+<div id="sidebarOverlay" class="overlay hidden fixed inset-0 bg-ink/40 z-50 opacity-0"></div>
+<aside id="sidebar" role="dialog" aria-modal="true" aria-label="Categorías" aria-hidden="true" class="drawer drawer-hidden-left fixed top-0 left-0 h-full w-72 bg-surface z-50 shadow-2xl flex flex-col">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-primary-light">
+    <span class="font-display font-700 text-lg text-primary-dark">Categorías</span>
+    <button id="btnCloseSidebar" aria-label="Cerrar categorías" class="p-1.5 rounded-lg hover:bg-primary-light"><svg class="w-5 h-5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+  </div>
+  <nav id="sidebarList" class="flex-1 overflow-y-auto scrollbar-thin py-2"></nav>
+  <div class="p-4 border-t border-primary-light text-xs text-muted leading-relaxed space-y-1">
+    <p>🚚 Envíos únicamente dentro de <strong class="text-ink">Gualeguaychú</strong>.</p>
+    <p id="deliveryHours">🕒</p>
+  </div>
+</aside>
+
+<div id="cartOverlay" class="overlay hidden fixed inset-0 bg-ink/40 z-50 opacity-0"></div>
+<aside id="cartDrawer" role="dialog" aria-modal="true" aria-label="Carrito de compras" aria-hidden="true" class="drawer drawer-hidden-right fixed top-0 right-0 h-full w-full sm:w-[420px] bg-surface z-50 shadow-2xl flex flex-col">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-primary-light">
+    <span class="font-display font-700 text-lg text-primary-dark">Tu carrito</span>
+    <button id="btnCloseCart" aria-label="Cerrar carrito" class="p-1.5 rounded-lg hover:bg-primary-light"><svg class="w-5 h-5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+  </div>
+
+  <div id="cartEmpty" class="flex-1 flex flex-col items-center justify-center gap-3 text-muted px-8 text-center">
+    <svg class="w-14 h-14 text-primary-light" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-2.3 4.6A1 1 0 005.6 19H18M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/></svg>
+    <p class="text-sm">Todavía no agregaste productos.</p>
+  </div>
+
+  <div id="cartItems" class="flex-1 overflow-y-auto scrollbar-thin px-5 py-3 space-y-3"></div>
+
+  <div id="cartFooter" class="hidden border-t border-primary-light p-5 space-y-2 bg-primary-light/30">
+    <p id="minOrderNote" class="hidden text-[11px] text-muted"></p>
+    <p id="minOrderWarning" class="hidden text-[11px] text-accent-dark font-medium"></p>
+    <div class="flex items-center justify-between text-xs font-mono text-muted">
+      <span>Subtotal</span><span id="cartSubtotal">$0</span>
+    </div>
+    <div class="flex items-center justify-between text-xs font-mono text-muted">
+      <span id="shippingLabel">Envío</span><span id="cartShipping">$0</span>
+    </div>
+    <div class="flex items-center justify-between font-mono pt-2 border-t border-primary/20">
+      <span class="text-sm text-muted">Total</span>
+      <span id="cartTotal" class="text-2xl font-bold text-primary-dark">$0</span>
+    </div>
+    <button id="btnCheckout" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl py-3.5 transition shadow-md shadow-primary/20 disabled:opacity-50">
+      Ir a finalizar pedido
+    </button>
+  </div>
+</aside>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+  <div class="bg-primary rounded-3xl px-6 sm:px-10 py-8 sm:py-10 relative overflow-hidden">
+    <svg class="absolute -right-6 -bottom-10 w-56 h-56 text-white/10 rotate-12" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c2 3 4 5.5 4 9a4 4 0 11-8 0c0-3.5 2-6 4-9z"/></svg>
+    <p class="font-mono text-primary-light/80 text-xs tracking-widest uppercase mb-2">Catálogo · Gualeguaychú</p>
+    <h1 class="font-display text-3xl sm:text-4xl font-700 text-white max-w-xl leading-tight">Todo para tu limpieza,<br class="hidden sm:block"> a un pedido de distancia.</h1>
+    <p class="text-primary-light/90 text-sm sm:text-base mt-3 max-w-md">Elegí aroma, tamaño o variante de cada producto y armá tu pedido. Coordinamos la entrega en tu barrio.</p>
+  </div>
+</section>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
+  <div class="flex items-center justify-between mb-4">
+    <h2 id="resultsTitle" class="font-display font-600 text-lg text-ink">Todos los productos</h2>
+    <span id="resultsCount" class="text-xs text-muted font-mono"></span>
+  </div>
+  <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+  <div id="noResults" class="hidden text-center py-16 text-muted flex-col items-center gap-4">
+    <p class="text-sm">No encontramos productos que coincidan con tu búsqueda.</p>
+    <div id="noResultsChips" class="flex flex-wrap gap-2 justify-center max-w-md mx-auto"></div>
+  </div>
+</main>
+
+<div id="checkoutOverlay" class="overlay hidden fixed inset-0 bg-ink/50 z-[60] opacity-0 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="checkoutModal" role="dialog" aria-modal="true" aria-label="Finalizar pedido" class="bg-surface w-full sm:max-w-md sm:rounded-3xl rounded-t-3xl max-h-[92vh] overflow-y-auto scrollbar-thin translate-y-full sm:translate-y-4 sm:opacity-0 transition-all duration-300">
+    <div class="sticky top-0 bg-surface flex items-center justify-between px-6 py-4 border-b border-primary-light z-10">
+      <h3 class="font-display font-700 text-lg text-primary-dark">Finalizar pedido</h3>
+      <button id="btnCloseCheckout" aria-label="Cerrar" class="p-1.5 rounded-lg hover:bg-primary-light"><svg class="w-5 h-5 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+
+    <div class="px-6 py-5">
+      <div class="bg-accent/10 border border-accent/30 text-accent-dark text-xs rounded-xl px-4 py-3 mb-5 flex gap-2">
+        <span>📍</span>
+        <span>Por el momento entregamos pedidos <strong>únicamente dentro de Gualeguaychú</strong>.</span>
+      </div>
+
+      <form id="checkoutForm" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-medium text-muted block mb-1">Nombre *</label>
+            <input required name="nombre" type="text" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary transition">
+          </div>
+          <div>
+            <label class="text-xs font-medium text-muted block mb-1">Apellido *</label>
+            <input required name="apellido" type="text" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary transition">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-muted block mb-1">Dirección de entrega (Gualeguaychú) *</label>
+          <input required name="direccion" type="text" placeholder="Calle y número" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary transition">
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-muted block mb-1">Barrio *</label>
+          <input required name="barrio" type="text" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary transition">
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-muted block mb-1">Teléfono *</label>
+          <input required name="telefono" type="tel" inputmode="numeric" placeholder="Ej: 3446412345" minlength="8" maxlength="15"
+            class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary transition">
+          <p id="telefonoError" class="hidden text-[11px] text-accent-dark mt-1">Ingresá solo números, sin espacios (8 a 15 dígitos).</p>
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-muted block mb-2">Método de pago preferido *</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="pay-option cursor-pointer border border-primary-light rounded-xl px-3.5 py-2.5 text-sm flex items-center gap-2 has-[:checked]:border-primary has-[:checked]:bg-primary-light/60 transition">
+              <input type="radio" name="pago" value="Efectivo" required class="accent-primary"> 💵 Efectivo
+            </label>
+            <label class="pay-option cursor-pointer border border-primary-light rounded-xl px-3.5 py-2.5 text-sm flex items-center gap-2 has-[:checked]:border-primary has-[:checked]:bg-primary-light/60 transition">
+              <input type="radio" name="pago" value="Transferencia" required class="accent-primary"> 🏦 Transferencia
+            </label>
+            <label id="payMercadoPago" class="hidden pay-option cursor-pointer border border-primary-light rounded-xl px-3.5 py-2.5 text-sm flex items-center gap-2 has-[:checked]:border-primary has-[:checked]:bg-primary-light/60 transition col-span-2">
+              <input type="radio" name="pago" value="Mercado Pago" class="accent-primary"> 💳 Mercado Pago (pago online)
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-medium text-muted block mb-1">Notas para la entrega (opcional)</label>
+          <textarea name="notas" rows="2" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary transition resize-none"></textarea>
+        </div>
+
+        <div class="bg-primary-light/40 rounded-xl px-4 py-3">
+          <p class="text-xs text-muted mb-1">Resumen del pedido</p>
+          <div id="checkoutSummary" class="text-xs font-mono text-ink space-y-1 mb-2"></div>
+          <div class="flex justify-between text-xs font-mono text-muted pt-2 border-t border-primary/20">
+            <span>Subtotal</span><span id="checkoutSubtotal">$0</span>
+          </div>
+          <div class="flex justify-between text-xs font-mono text-muted">
+            <span id="checkoutShippingLabel">Envío</span><span id="checkoutShipping">$0</span>
+          </div>
+          <div class="flex justify-between items-center font-mono font-bold text-primary-dark text-base pt-2 border-t border-primary/20">
+            <span>Total</span><span id="checkoutTotal">$0</span>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-accent hover:bg-accent-dark text-white font-semibold rounded-xl py-3.5 transition shadow-md shadow-accent/25 flex items-center justify-center gap-2 disabled:opacity-60">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.6-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.1.2-.3.2-.5.1-1.5-.7-2.5-1.3-3.5-3-.3-.5.3-.4.8-1.4.1-.2 0-.4 0-.5-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9 1-.9 2.3 0 1.4 1 2.7 1.1 2.9.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3C4 14.9 3.6 13.5 3.6 12 3.6 7.4 7.4 3.6 12 3.6S20.4 7.4 20.4 12 16.6 20.2 12 20.2z"/></svg>
+          Confirmar pedido por WhatsApp
+        </button>
+        <p id="popupFallback" class="hidden text-center"></p>
+      </form>
+
+      <div id="checkoutSuccess" class="hidden flex-col items-center text-center py-6 gap-3">
+        <div class="w-16 h-16 rounded-full bg-primary-light flex items-center justify-center text-3xl">✅</div>
+        <h4 class="font-display font-700 text-lg text-primary-dark">¡Pedido enviado!</h4>
+        <p class="text-sm text-muted max-w-xs">Confirmá el envío del mensaje en WhatsApp para que recibamos tu pedido. Te vamos a contactar para coordinar la entrega.</p>
+        <button id="btnBackToShop" class="mt-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl px-6 py-2.5 transition">Seguir comprando</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="findUsSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-16">
+  <h2 class="font-display font-600 text-lg text-ink mb-4">Encontranos</h2>
+  <div class="grid sm:grid-cols-2 gap-5">
+    <div id="storePhotos" class="grid grid-cols-2 gap-3"></div>
+    <div id="mapWrap" class="hidden rounded-2xl overflow-hidden border border-primary-light/70 h-56 sm:h-full min-h-[200px]">
+      <iframe id="mapFrame" class="w-full h-full" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-ink text-white text-sm px-5 py-3 rounded-full shadow-xl z-[70] opacity-0 pointer-events-none"></div>
+
+<button id="waFloat" aria-label="Consultar por WhatsApp" class="wa-float w-14 h-14 rounded-full bg-primary hover:bg-primary-dark transition flex items-center justify-center text-white">
+  <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.6-.8-1.9-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.1.2-.3.2-.5.1-1.5-.7-2.5-1.3-3.5-3-.3-.5.3-.4.8-1.4.1-.2 0-.4 0-.5-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9 1-.9 2.3 0 1.4 1 2.7 1.1 2.9.1.2 2 3 4.7 4.2.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.4c1.4.8 3.1 1.2 4.8 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3C4 14.9 3.6 13.5 3.6 12 3.6 7.4 7.4 3.6 12 3.6S20.4 7.4 20.4 12 16.6 20.2 12 20.2z"/></svg>
+</button>
+
+<footer class="bg-primary-dark text-primary-light/80">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 text-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+    <span class="font-display text-white font-600">Nítido — Limpieza & Cuidado Personal</span>
+    <span>🚚 Envíos solo en Gualeguaychú · 📱 Pedidos por WhatsApp</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/store.js') }}"></script>
+</body>
+</html>

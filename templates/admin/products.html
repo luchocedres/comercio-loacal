@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="font-display font-700 text-2xl text-ink">Productos</h1>
+    <p class="text-sm text-muted">Cargá, editá y ordená tu catálogo.</p>
+  </div>
+  <a href="{{ url_for('admin_product_new') }}" class="bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl px-4 py-2.5 transition">+ Nuevo producto</a>
+</div>
+<div class="mb-4">
+  <a href="{{ url_for('admin_products_import') }}" class="text-xs text-primary-dark hover:underline">📥 Importar productos masivamente desde Excel/CSV</a>
+</div>
+
+<div class="bg-white rounded-2xl border border-primary-light/70 overflow-hidden">
+  {% if products %}
+    <table class="w-full text-sm">
+      <thead class="bg-primary-light/40 text-xs text-muted uppercase">
+        <tr>
+          <th class="text-left px-4 py-2.5">Producto</th>
+          <th class="text-left px-4 py-2.5">Categoría</th>
+          <th class="text-left px-4 py-2.5">Variantes</th>
+          <th class="text-left px-4 py-2.5">Estado</th>
+          <th class="text-right px-4 py-2.5">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr class="border-t border-primary-light/50">
+          <td class="px-4 py-3 flex items-center gap-2.5">
+            {% if p.image %}
+              <img src="{{ p.image }}" class="w-9 h-9 rounded-lg object-cover" alt="">
+            {% else %}
+              <span class="w-9 h-9 rounded-lg bg-primary-light flex items-center justify-center text-lg">{{ p.emoji }}</span>
+            {% endif %}
+            <span class="font-medium">{{ p.name }}</span>
+          </td>
+          <td class="px-4 py-3 text-muted">{{ p.category }}</td>
+          <td class="px-4 py-3 text-xs text-muted">{{ p.variants|length }} variante(s)</td>
+          <td class="px-4 py-3">
+            <span class="text-xs px-2 py-0.5 rounded-full {{ 'bg-primary-light text-primary-dark' if p.active else 'bg-gray-100 text-gray-500' }}">
+              {{ "Activo" if p.active else "Oculto" }}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+            <a href="{{ url_for('admin_product_edit', product_id=p.id) }}" class="text-xs text-primary-dark hover:underline">Editar</a>
+            <form method="POST" action="{{ url_for('admin_product_toggle', product_id=p.id) }}" class="inline">
+              <button class="text-xs text-muted hover:underline">{{ "Ocultar" if p.active else "Activar" }}</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin_product_delete', product_id=p.id) }}" class="inline" onsubmit="return confirm('¿Eliminar este producto?');">
+              <button class="text-xs text-accent-dark hover:underline">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-sm text-muted p-8 text-center">Todavía no cargaste productos.</p>
+  {% endif %}
+</div>
+{% endblock %}

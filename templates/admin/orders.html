@@ -1,0 +1,74 @@
+{% extends "admin/base.html" %}
+{% block title %}Pedidos{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+  <div>
+    <h1 class="font-display font-700 text-2xl text-ink">Pedidos</h1>
+    <p class="text-sm text-muted">Historial completo de pedidos recibidos.</p>
+  </div>
+  <div class="flex gap-2 text-xs">
+    <a href="{{ url_for('admin_orders') }}" class="px-3 py-1.5 rounded-full border {{ 'bg-primary text-white border-primary' if not estado_filtro else 'border-primary-light text-muted' }}">Todos</a>
+    {% for e in ["Nuevo", "Confirmado", "Entregado", "Cancelado"] %}
+      <a href="{{ url_for('admin_orders', estado=e) }}" class="px-3 py-1.5 rounded-full border {{ 'bg-primary text-white border-primary' if estado_filtro == e else 'border-primary-light text-muted' }}">{{ e }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if orders %}
+  <div class="space-y-3">
+    {% for o in orders %}
+    <details class="bg-white rounded-2xl border border-primary-light/70 overflow-hidden">
+      <summary class="cursor-pointer px-5 py-4 flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-4">
+          <span class="font-mono text-xs text-muted">#{{ o.id }}</span>
+          <span class="font-medium text-sm">{{ o.nombre }} {{ o.apellido }}</span>
+          <span class="text-xs text-muted">{{ o.barrio }}</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-sm text-primary-dark font-semibold">${{ "{:,}".format(o.total).replace(",", ".") }}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-primary-light text-primary-dark">{{ o.estado }}</span>
+          <span class="text-xs text-muted">{{ o.created_at.strftime("%d/%m %H:%M") }}</span>
+        </div>
+      </summary>
+      <div class="border-t border-primary-light/50 px-5 py-4 bg-primary-light/20 text-sm space-y-3">
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <p><span class="text-muted">Dirección:</span> {{ o.direccion }}, {{ o.barrio }}</p>
+          <p><span class="text-muted">Teléfono:</span> {{ o.telefono }}</p>
+          <p><span class="text-muted">Pago:</span> {{ o.metodo_pago }}</p>
+          {% if o.notas %}<p><span class="text-muted">Notas:</span> {{ o.notas }}</p>{% endif %}
+        </div>
+        <table class="w-full text-xs">
+          <tbody>
+            {% for it in o.items %}
+            <tr class="border-t border-primary-light/40">
+              <td class="py-1.5">{{ it.qty }}x {{ it.product_name }} — {{ it.variant_label }}</td>
+              <td class="py-1.5 text-right font-mono">${{ "{:,}".format(it.price * it.qty).replace(",", ".") }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="border-t border-primary-light/40">
+              <td class="py-1.5 text-muted">Subtotal</td>
+              <td class="py-1.5 text-right font-mono text-muted">${{ "{:,}".format(o.subtotal).replace(",", ".") }}</td>
+            </tr>
+            <tr>
+              <td class="py-1.5 text-muted">Envío</td>
+              <td class="py-1.5 text-right font-mono text-muted">{{ "Gratis" if o.envio == 0 else "$" + "{:,}".format(o.envio).replace(",", ".") }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <form method="POST" action="{{ url_for('admin_order_estado', order_id=o.id) }}" class="flex items-center gap-2 pt-1">
+          <label class="text-xs text-muted">Estado:</label>
+          <select name="estado" class="text-xs border border-primary-light rounded-lg px-2 py-1.5 outline-none focus:border-primary">
+            {% for e in ["Nuevo", "Confirmado", "Entregado", "Cancelado"] %}
+              <option value="{{ e }}" {{ "selected" if o.estado == e }}>{{ e }}</option>
+            {% endfor %}
+          </select>
+          <button class="text-xs bg-primary hover:bg-primary-dark text-white rounded-lg px-3 py-1.5 transition">Actualizar</button>
+        </form>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="bg-white rounded-2xl border border-primary-light/70 p-8 text-center text-sm text-muted">Todavía no hay pedidos{{ " con este estado" if estado_filtro else "" }}.</div>
+{% endif %}
+{% endblock %}

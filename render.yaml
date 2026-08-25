@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: nitido-tienda
+    env: python
+    plan: free
+    region: oregon
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+
+# Nota: el plan "free" no soporta discos persistentes, así que la base de datos
+# y las imágenes subidas se guardan en el propio filesystem del servicio y se
+# pierden en cada redeploy (y posiblemente en cada reinicio por inactividad).
+# Sirve para probar la tienda, pero NO para operar con clientes reales.
+#
+# Cuando quieras pasar a producción de verdad, cambiá "plan: free" por
+# "plan: starter" y agregá estas líneas (con la misma indentación que "envVars"):
+#
+#     disk:
+#       name: nitido-data
+#       mountPath: /var/data
+#       sizeGB: 1
+#
+# Y sumá esta variable de entorno dentro de "envVars":
+#
+#     - key: DATA_DIR
+#       value: /var/data

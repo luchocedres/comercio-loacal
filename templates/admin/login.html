@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ingresar · Admin Nítido</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = { theme: { extend: { colors: {
+    ink: '#122B28', muted: '#5C7A76', bg: '#F3F8F6',
+    primary: { DEFAULT: '#0E6E6E', dark: '#0A4F4F', light: '#E4F2F1' },
+  }, fontFamily: { display: ['"Space Grotesk"', 'sans-serif'], body: ['Inter', 'sans-serif'] } } } }
+</script>
+<style>body { font-family: 'Inter', sans-serif; } h1,.font-display { font-family: 'Space Grotesk', sans-serif; }</style>
+</head>
+<body class="bg-bg min-h-screen flex items-center justify-center px-4">
+  <div class="w-full max-w-sm bg-white rounded-2xl shadow-lg border border-primary-light/70 p-8">
+    <div class="text-center mb-6">
+      <div class="w-12 h-12 rounded-full bg-primary mx-auto flex items-center justify-center mb-3">
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2c2 3 4 5.5 4 9a4 4 0 11-8 0c0-3.5 2-6 4-9z"/></svg>
+      </div>
+      <h1 class="font-display font-700 text-xl text-primary-dark">Panel de administración</h1>
+      <p class="text-xs text-muted mt-1">Nítido — Limpieza & Cuidado Personal</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="mb-4 px-4 py-2.5 rounded-xl text-sm bg-red-50 text-red-700 border border-red-200">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" class="space-y-4">
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Usuario</label>
+        <input required name="username" type="text" autofocus class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary transition">
+      </div>
+      <div>
+        <label class="text-xs font-medium text-muted block mb-1">Contraseña</label>
+        <input required name="password" type="password" class="w-full border border-primary-light rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-primary transition">
+      </div>
+      <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl py-2.5 transition">Ingresar</button>
+    </form>
+  </div>
+</body>
+</html>

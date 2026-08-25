@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% block title %}Resumen{% endblock %}
+{% block content %}
+<h1 class="font-display font-700 text-2xl text-ink mb-1">Resumen</h1>
+<p class="text-sm text-muted mb-6">Vista general de la tienda.</p>
+
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+  <div class="bg-white rounded-2xl border border-primary-light/70 p-4">
+    <p class="text-xs text-muted mb-1">Pedidos totales</p>
+    <p class="font-display font-700 text-2xl text-primary-dark">{{ total_orders }}</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-primary-light/70 p-4">
+    <p class="text-xs text-muted mb-1">Pedidos nuevos</p>
+    <p class="font-display font-700 text-2xl text-accent-dark">{{ pending }}</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-primary-light/70 p-4">
+    <p class="text-xs text-muted mb-1">Facturación</p>
+    <p class="font-display font-700 text-2xl text-primary-dark">${{ "{:,}".format(revenue).replace(",", ".") }}</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-primary-light/70 p-4">
+    <p class="text-xs text-muted mb-1">Productos activos</p>
+    <p class="font-display font-700 text-2xl text-primary-dark">{{ products_count }}</p>
+  </div>
+</div>
+
+<h2 class="font-display font-600 text-base text-ink mb-3">Últimos pedidos</h2>
+<div class="bg-white rounded-2xl border border-primary-light/70 overflow-hidden">
+  {% if recent_orders %}
+    <table class="w-full text-sm">
+      <thead class="bg-primary-light/40 text-xs text-muted uppercase">
+        <tr>
+          <th class="text-left px-4 py-2.5">#</th>
+          <th class="text-left px-4 py-2.5">Cliente</th>
+          <th class="text-left px-4 py-2.5">Total</th>
+          <th class="text-left px-4 py-2.5">Estado</th>
+          <th class="text-left px-4 py-2.5">Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr class="border-t border-primary-light/50">
+          <td class="px-4 py-2.5 font-mono text-xs">#{{ o.id }}</td>
+          <td class="px-4 py-2.5">{{ o.nombre }} {{ o.apellido }}</td>
+          <td class="px-4 py-2.5 font-mono">${{ "{:,}".format(o.total).replace(",", ".") }}</td>
+          <td class="px-4 py-2.5"><span class="text-xs px-2 py-0.5 rounded-full bg-primary-light text-primary-dark">{{ o.estado }}</span></td>
+          <td class="px-4 py-2.5 text-xs text-muted">{{ o.created_at.strftime("%d/%m %H:%M") }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-sm text-muted p-6 text-center">Todavía no hay pedidos.</p>
+  {% endif %}
+</div>
+{% endblock %}

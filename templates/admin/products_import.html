@@ -1,0 +1,79 @@
+{% extends "admin/base.html" %}
+{% block title %}Importar productos{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin_products') }}" class="text-xs text-muted hover:text-primary-dark">← Volver a productos</a>
+<h1 class="font-display font-700 text-2xl text-ink mt-2 mb-1">Importar productos masivamente</h1>
+<p class="text-sm text-muted mb-6">Subí un archivo CSV o Excel con varios productos y variantes de una sola vez.</p>
+
+<div class="bg-white rounded-2xl border border-primary-light/70 p-6 max-w-2xl space-y-6">
+
+  <div>
+    <p class="text-sm font-semibold text-ink mb-2">1. Descargá la plantilla</p>
+    <p class="text-xs text-muted mb-3">
+      Tiene las columnas exactas que necesitamos. Cada <strong>fila es una variante</strong>:
+      si un producto tiene 3 aromas, va en 3 filas repitiendo el mismo nombre y categoría.
+      El campo <code class="bg-primary-light/50 px-1 rounded">id</code> es opcional — si lo dejás vacío,
+      se genera solo a partir del nombre; usalo únicamente si querés actualizar un producto que ya existe
+      (poné ahí su id, visible en la URL de "Editar").
+    </p>
+    <a href="{{ url_for('admin_products_import_template') }}" class="inline-block text-xs bg-primary-light text-primary-dark font-semibold rounded-lg px-4 py-2 hover:bg-primary-light/70 transition">⬇ Descargar plantilla.csv</a>
+  </div>
+
+  <div class="border-t border-primary-light pt-5">
+    <p class="text-sm font-semibold text-ink mb-2">2. Completala en Excel o Google Sheets</p>
+    <ul class="text-xs text-muted space-y-1 list-disc pl-4">
+      <li><strong>name, category, variant_price</strong>: obligatorios siempre.</li>
+      <li><strong>variant_label</strong>: obligatorio, salvo en productos a granel.</li>
+      <li><strong>emoji</strong>: opcional, se usa si el producto no tiene foto.</li>
+      <li><strong>image_url</strong>: opcional, pegá el link a una foto ya subida a internet.</li>
+      <li><strong>variant_stock</strong>: poné 1 si hay stock, 0 si no. Vacío = con stock.</li>
+      <li><strong>is_bulk</strong>: poné 1 para que el producto se venda a granel (cantidad libre) en vez de en tamaños fijos. En ese caso, <code class="bg-white px-1 rounded">variant_price</code> es el precio por unidad (ej. por litro), y no hace falta completar <code class="bg-white px-1 rounded">variant_label</code>.</li>
+      <li><strong>bulk_unit, bulk_min, bulk_step</strong>: solo para productos a granel — unidad ("litro", "kg"), cantidad mínima permitida y de cuánto en cuánto sube el selector. Si los dejás vacíos, se usa "litro" con mínimo e incremento de 0.5.</li>
+    </ul>
+    <p class="text-[11px] text-muted mt-2">Podés exportar el archivo como .csv o dejarlo en .xlsx — los dos funcionan.</p>
+  </div>
+
+  <div class="border-t border-primary-light pt-5">
+    <p class="text-sm font-semibold text-ink mb-2">3. Subí el archivo completo</p>
+    <form method="POST" enctype="multipart/form-data" class="flex items-center gap-3">
+      <input type="file" name="import_file" accept=".csv,.xlsx,.xls" required class="text-sm flex-1">
+      <button type="submit" class="bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-xl px-5 py-2.5 transition shrink-0">Importar</button>
+    </form>
+    <p class="text-[11px] text-muted mt-2">Si un producto con el mismo id/nombre ya existe, se actualiza (sus variantes se reemplazan por las del archivo). Si no existe, se crea nuevo.</p>
+  </div>
+</div>
+
+{% if result %}
+<div class="bg-primary-light/40 border border-primary/20 rounded-2xl p-6 max-w-2xl mt-6">
+  <p class="font-display font-600 text-base text-primary-dark mb-3">Resultado de la importación</p>
+  <div class="grid grid-cols-3 gap-4 mb-4">
+    <div>
+      <p class="text-xs text-muted">Productos creados</p>
+      <p class="font-display font-700 text-xl text-primary-dark">{{ result.products_created }}</p>
+    </div>
+    <div>
+      <p class="text-xs text-muted">Productos actualizados</p>
+      <p class="font-display font-700 text-xl text-primary-dark">{{ result.products_updated }}</p>
+    </div>
+    <div>
+      <p class="text-xs text-muted">Variantes cargadas</p>
+      <p class="font-display font-700 text-xl text-primary-dark">{{ result.variants_count }}</p>
+    </div>
+  </div>
+  {% if result.skipped %}
+    <p class="text-xs font-semibold text-accent-dark mb-1">Filas que no se pudieron importar ({{ result.skipped_total }}):</p>
+    <ul class="text-xs text-accent-dark space-y-0.5 list-disc pl-4">
+      {% for s in result.skipped %}
+        <li>{{ s }}</li>
+      {% endfor %}
+    </ul>
+    {% if result.skipped_total > result.skipped|length %}
+      <p class="text-[11px] text-muted mt-1">... y {{ result.skipped_total - result.skipped|length }} más.</p>
+    {% endif %}
+  {% else %}
+    <p class="text-xs text-primary-dark">Sin filas con errores. 🎉</p>
+  {% endif %}
+  <a href="{{ url_for('admin_products') }}" class="inline-block mt-4 text-xs text-primary-dark hover:underline">Ver productos →</a>
+</div>
+{% endif %}
+{% endblock %}

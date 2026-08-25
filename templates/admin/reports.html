@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% block title %}Reportes{% endblock %}
+{% block content %}
+<h1 class="font-display font-700 text-2xl text-ink mb-1">Reportes de ventas</h1>
+<p class="text-sm text-muted mb-6">Últimos 30 días, sin contar pedidos cancelados.</p>
+
+<div class="grid grid-cols-3 gap-4 mb-8">
+  <div class="bg-white rounded-2xl border border-primary-light/70 p-4">
+    <p class="text-xs text-muted mb-1">Facturación (30 días)</p>
+    <p class="font-display font-700 text-xl text-primary-dark">${{ "{:,}".format(total_revenue_30d).replace(",", ".") }}</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-primary-light/70 p-4">
+    <p class="text-xs text-muted mb-1">Pedidos (30 días)</p>
+    <p class="font-display font-700 text-xl text-primary-dark">{{ orders_30d }}</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-primary-light/70 p-4">
+    <p class="text-xs text-muted mb-1">Ticket promedio</p>
+    <p class="font-display font-700 text-xl text-primary-dark">${{ "{:,}".format(avg_ticket).replace(",", ".") }}</p>
+  </div>
+</div>
+
+<h2 class="font-display font-600 text-base text-ink mb-3">Ventas por día (últimos 14 días)</h2>
+<div class="bg-white rounded-2xl border border-primary-light/70 p-5 mb-8">
+  {% if daily_sales %}
+    <div class="flex items-end gap-2 h-40">
+      {% for d in daily_sales %}
+        <div class="flex-1 flex flex-col items-center justify-end h-full group relative">
+          <div class="w-full bg-primary hover:bg-primary-dark transition rounded-t-md" style="height: {{ (d.total / max_daily * 100)|round(1) }}%; min-height: 3px;"></div>
+          <span class="text-[9px] text-muted mt-1 font-mono">{{ d.day[5:] }}</span>
+          <div class="hidden group-hover:block absolute -top-8 bg-ink text-white text-[10px] px-2 py-1 rounded-md whitespace-nowrap">
+            ${{ "{:,}".format(d.total).replace(",", ".") }} · {{ d.count }} pedido{{ "s" if d.count != 1 }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-sm text-muted text-center py-6">Todavía no hay ventas registradas en este período.</p>
+  {% endif %}
+</div>
+
+<h2 class="font-display font-600 text-base text-ink mb-3">Productos más vendidos</h2>
+<div class="bg-white rounded-2xl border border-primary-light/70 overflow-hidden">
+  {% if top_products %}
+    <table class="w-full text-sm">
+      <thead class="bg-primary-light/40 text-xs text-muted uppercase">
+        <tr>
+          <th class="text-left px-4 py-2.5">Producto</th>
+          <th class="text-left px-4 py-2.5">Unidades vendidas</th>
+          <th class="text-left px-4 py-2.5">Facturación generada</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in top_products %}
+        <tr class="border-t border-primary-light/50">
+          <td class="px-4 py-2.5">{{ p.name }}</td>
+          <td class="px-4 py-2.5 font-mono">{{ p.qty }}</td>
+          <td class="px-4 py-2.5 font-mono">${{ "{:,}".format(p.revenue).replace(",", ".") }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-sm text-muted p-8 text-center">Todavía no hay ventas registradas.</p>
+  {% endif %}
+</div>
+{% endblock %}
